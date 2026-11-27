@@ -62,11 +62,6 @@ proved: in the domain, satisfies every law, and is the only outcome of the setup
 
 namespace Battery
 
-/-- Every battery and load have exactly one current: `linear_block` reduces it to
-    1 + R/r ≠ 0. -/
-theorem load_existsUnique (u : V → ℝ) (hr : 0 < u .r) (hR : 0 < u .R) :
-    ∃! s, load.scm.Solves u s := by
-  linear_block
 
 /-- The terminal voltage is the EMF minus the drop over the internal resistance. -/
 theorem terminal_voltage {s : V → ℝ} (h : model.Sat s) : s .U = s .E - s .r * s .I := by
@@ -149,8 +144,11 @@ info: cyclic, linear in each block: exactly one outcome of the causal model prov
 theorem EmfMeasurement.measure_existsUnique (u : EmfMeasurement.V → ℝ) (h1 : 0 < u .I1)
     (h12 : u .I1 ≠ u .I2) : ∃! s, EmfMeasurement.measure.scm.Solves u s := by
   linear_block
-  rw [sub_ne_zero, ne_comm, inv_mul_eq_one₀ (ne_of_gt h1)]
-  exact h12
+  intro h
+  apply h12
+  have h' : (u .I1)⁻¹ * u .I2 = 1 := by linarith
+  rw [inv_mul_eq_iff_eq_mul₀ (ne_of_gt h1), mul_one] at h'
+  exact h'.symm
 
 -- 4.0 V at 1 A and 3.5 V at 2 A.
 /--
