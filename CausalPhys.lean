@@ -38,6 +38,7 @@ import CausalPhys.Lang.Examples.Divider
 import CausalPhys.Lang.Examples.School
 import CausalPhys.Lang.Examples.Variables
 import CausalPhys.Lang.Examples.Acid
+import CausalPhys.Lang.Examples.Hydrogen
 import CausalPhys.Lang.Tests.Physics
 import CausalPhys.Lang.Tests.Chemistry
 import CausalPhys.Lang.Tests.Economics
