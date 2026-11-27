@@ -44,13 +44,58 @@ causal_model Hydrogen where
   setup run fixes I t T p          -- choose current and time
   setup collect fixes VH2 I T p    -- choose how much hydrogen
 
+/--
+info: charge determines Q, reading [I, t]
+faraday determines nH2, reading [Q]
+reaction determines nO2, reading [nH2]
+gasH determines VH2, reading [nH2, T, p]
+gasO determines VO2, reading [nO2, T, p]
+acyclic: every intervention has exactly one outcome of the causal model
+-/
+#guard_msgs in
 #causal_order Hydrogen.run
+
+/--
+info: charge determines t, reading [Q, I]
+faraday determines Q, reading [nH2]
+reaction determines nO2, reading [nH2]
+gasH determines nH2, reading [p, VH2, T]
+gasO determines VO2, reading [nO2, T, p]
+acyclic: every intervention has exactly one outcome of the causal model
+-/
+#guard_msgs in
 #causal_order Hydrogen.collect
 
--- 2 A for 10 minutes at 25 °C and 1 atm.
+-- 2 A for 10 minutes at 25 °C and 1 atm: 6.22 mmol H₂, about 152 mL (and 76 mL O₂).
+/--
+info: I = 2  (fixed)
+t = 600  (fixed)
+Q = 1200  (computed)
+nH2 = 15000000/2412133303  (computed)
+nO2 = 7500000/2412133303  (computed)
+VH2 = 88489637863/581927159348750  (computed)
+VO2 = 88489637863/1163854318697500  (computed)
+T = 298  (fixed)
+p = 101325  (fixed)
+proved: in the domain, satisfies every law, and is the only outcome of the setup with these fixed values
+-/
+#guard_msgs in
 #causal_eval Hydrogen.run with I := 2, t := 600, T := 298, p := 101325 using R, Faraday
 
--- How long does 100 mL of hydrogen take at 2 A?
+-- How long does 100 mL of hydrogen take at 2 A? About 395 s, 6 min 35 s.
+/--
+info: I = 2  (fixed)
+t = 34915629560925/88489637863  (computed)
+Q = 69831259121850/88489637863  (computed)
+nH2 = 361875000/88489637863  (computed)
+nO2 = 180937500/88489637863  (computed)
+VH2 = 1/10000  (fixed)
+VO2 = 1/20000  (computed)
+T = 298  (fixed)
+p = 101325  (fixed)
+proved: in the domain, satisfies every law, and is the only outcome of the setup with these fixed values
+-/
+#guard_msgs in
 #causal_eval Hydrogen.collect with VH2 := 1/10000, I := 2, T := 298, p := 101325 using R, Faraday
 
 namespace Hydrogen
