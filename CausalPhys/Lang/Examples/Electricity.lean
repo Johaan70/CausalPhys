@@ -95,6 +95,7 @@ end Battery
 causal_model EmfMeasurement where
   variables E r U1 I1 U2 I2
   units E : V, r : ohm, U1 : V, I1 : A, U2 : V, I2 : A
+  domain 0 < I1 ∧ 0 < I2
   law first : E = U1 + r * I1
   law second : E = U2 + r * I2
   witness E := 2, r := 1, U1 := 1, I1 := 1, U2 := 0, I2 := 2
@@ -115,7 +116,7 @@ causal_model Network where
   law junction : I3 = I1 + I2
   law loop1 : E1 = R1 * I1 + R3 * I3
   law loop2 : E2 = R2 * I2 + R3 * I3
-  witness E1 := 2, E2 := 2, R1 := 1, R2 := 1, R3 := 1, I1 := 1, I2 := 1, I3 := 2
+  witness E1 := 3, E2 := 3, R1 := 1, R2 := 1, R3 := 1, I1 := 1, I2 := 1, I3 := 2
   setup batteries fixes E1 E2 R1 R2 R3
 
 #causal_order Network.batteries
