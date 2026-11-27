@@ -33,7 +33,7 @@ causal_model Hydrogen where
   units I : A, t : s, Q : C, nH2 : mol, nO2 : mol, VH2 : m^3, VO2 : m^3, T : K, p : Pa,
     R : J/(mol*K), Faraday : C/mol
   domain 0 < I ∧ 0 < T ∧ 0 < p
-  facts R_pos Faraday_pos
+  facts R_pos, Faraday_pos
   law charge : Q = I * t
   law faraday : Q = 2 * Faraday * nH2
   law reaction : nH2 = 2 * nO2
@@ -48,10 +48,10 @@ causal_model Hydrogen where
 #causal_order Hydrogen.collect
 
 -- 2 A for 10 minutes at 25 °C and 1 atm.
-#causal_eval Hydrogen.run with I := 2, t := 600, T := 298, p := 101325 using R Faraday
+#causal_eval Hydrogen.run with I := 2, t := 600, T := 298, p := 101325 using R, Faraday
 
 -- How long does 100 mL of hydrogen take at 2 A?
-#causal_eval Hydrogen.collect with VH2 := 1/10000, I := 2, T := 298, p := 101325 using R Faraday
+#causal_eval Hydrogen.collect with VH2 := 1/10000, I := 2, T := 298, p := 101325 using R, Faraday
 
 namespace Hydrogen
 
