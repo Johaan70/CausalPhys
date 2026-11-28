@@ -184,33 +184,57 @@ proved: in the domain, satisfies every law, and is the only outcome of the setup
 -- Diluting an acid: the amount of acid n stays, the volume V grows, and the
 -- concentration c follows. Pouring more from the same bottle: c stays, n follows.
 causal_model Dilution where
-  variables n c V
-  units n : mol, c : M, V : L
-  domain 0 < V
-  law amount : n = c * V
-  witness n := 1, c := 1, V := 1
-  setup water fixes n V           -- same acid, more water: c follows
-  setup pour fixes c V            -- same bottle, more poured: n follows
+  variables n c vol
+  units n : mol, c : M, vol : L
+  domain 0 < vol
+  law amount : n = c * vol
+  witness n := 1, c := 1, vol := 1
+  setup water fixes n vol          -- same acid, more water: c follows
+  setup pour fixes c vol           -- same bottle, more poured: n follows
 
+/--
+info: amount determines c, reading [n, vol]
+acyclic: every intervention has exactly one outcome of the causal model
+-/
+#guard_msgs in
 #causal_order Dilution.water
+/--
+info: amount determines n, reading [c, vol]
+acyclic: every intervention has exactly one outcome of the causal model
+-/
+#guard_msgs in
 #causal_order Dilution.pour
 
 -- 0.01 mol acid in 0.1 L, then in 1 L: 1/10 and 1/100 mol/L (pH 1 and pH 2).
-#causal_eval Dilution.water with n := 1/100, V := 1/10
-#causal_eval Dilution.water with n := 1/100, V := 1
+/--
+info: n = 1/100  (fixed)
+c = 1/10  (computed)
+vol = 1/10  (fixed)
+proved: in the domain, satisfies every law, and is the only outcome of the setup with these fixed values
+-/
+#guard_msgs in
+#causal_eval Dilution.water with n := 1/100, vol := 1/10
+/--
+info: n = 1/100  (fixed)
+c = 1/100  (computed)
+vol = 1  (fixed)
+proved: in the domain, satisfies every law, and is the only outcome of the setup with these fixed values
+-/
+#guard_msgs in
+#causal_eval Dilution.water with n := 1/100, vol := 1
 
 namespace Dilution
 
 /-- **Ten times the water, a tenth of the concentration.** For a strong acid this
     is one step up on the pH scale. -/
 theorem tenfold {s t : V → ℝ} (hs : model.dom s)
-    (hSs : model.Sat s) (hSt : model.Sat t) (hn : t .n = s .n) (hV : t .V = 10 * s .V) :
+    (hSs : model.Sat s) (hSt : model.Sat t) (hn : t .n = s .n) (hV : t .vol = 10 * s .vol) :
     t .c = s .c / 10 := by
-  have h1 : s .n = s .c * s .V := hSs .amount
-  have h2 : t .n = t .c * t .V := hSt .amount
-  have hv : 0 < s .V := hs
+  have h1 : s .n = s .c * s .vol := hSs .amount
+  have h2 : t .n = t .c * t .vol := hSt .amount
+  have hv : 0 < s .vol := hs
   rw [hn, hV, h1] at h2
-  have : s .V * (10 * t .c - s .c) = 0 := by linear_combination -h2
+  have : s .vol * (10 * t .c - s .c) = 0 := by linear_combination -h2
   rcases mul_eq_zero.1 this with h | h
   · exact absurd h (ne_of_gt hv)
   · linarith
@@ -230,12 +254,48 @@ causal_model Neutralization where
   setup drip fixes ca Va cb Vb        -- drip base in: how much acid is left?
   setup endpoint fixes ca Va cb excess  -- how much base makes it neutral?
 
+/--
+info: acid determines na, reading [ca, Va]
+base determines nb, reading [cb, Vb]
+reaction determines excess, reading [na, nb]
+acyclic: every intervention has exactly one outcome of the causal model
+-/
+#guard_msgs in
 #causal_order Neutralization.drip
+/--
+info: acid determines na, reading [ca, Va]
+base determines Vb, reading [nb, cb]
+reaction determines nb, reading [excess, na]
+acyclic: every intervention has exactly one outcome of the causal model
+-/
+#guard_msgs in
 #causal_order Neutralization.endpoint
 
 -- 50 mL of 0.1 mol/L HCl and 20 mL of 0.2 mol/L NaOH: 1 mmol acid left.
+/--
+info: ca = 1/10  (fixed)
+Va = 1/20  (fixed)
+cb = 1/5  (fixed)
+Vb = 1/50  (fixed)
+na = 1/200  (computed)
+nb = 1/250  (computed)
+excess = 1/1000  (computed)
+proved: in the domain, satisfies every law, and is the only outcome of the setup with these fixed values
+-/
+#guard_msgs in
 #causal_eval Neutralization.drip with ca := 1/10, Va := 1/20, cb := 1/5, Vb := 1/50
 -- The same acid is neutral after 25 mL of the base.
+/--
+info: ca = 1/10  (fixed)
+Va = 1/20  (fixed)
+cb = 1/5  (fixed)
+Vb = 1/40  (computed)
+na = 1/200  (computed)
+nb = 1/200  (computed)
+excess = 0  (fixed)
+proved: in the domain, satisfies every law, and is the only outcome of the setup with these fixed values
+-/
+#guard_msgs in
 #causal_eval Neutralization.endpoint with ca := 1/10, Va := 1/20, cb := 1/5, excess := 0
 
 namespace Neutralization
