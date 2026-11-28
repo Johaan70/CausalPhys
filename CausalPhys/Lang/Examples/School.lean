@@ -179,4 +179,78 @@ proved: in the domain, satisfies every law, and is the only outcome of the setup
 #guard_msgs in
 #causal_eval Lamp.battery with U := 9/2, R := 9
 
+/-! ## Acids and bases -/
+
+-- Diluting an acid: the amount of acid n stays, the volume V grows, and the
+-- concentration c follows. Pouring more from the same bottle: c stays, n follows.
+causal_model Dilution where
+  variables n c V
+  units n : mol, c : M, V : L
+  domain 0 < V
+  law amount : n = c * V
+  witness n := 1, c := 1, V := 1
+  setup water fixes n V           -- same acid, more water: c follows
+  setup pour fixes c V            -- same bottle, more poured: n follows
+
+#causal_order Dilution.water
+#causal_order Dilution.pour
+
+-- 0.01 mol acid in 0.1 L, then in 1 L: 1/10 and 1/100 mol/L (pH 1 and pH 2).
+#causal_eval Dilution.water with n := 1/100, V := 1/10
+#causal_eval Dilution.water with n := 1/100, V := 1
+
+namespace Dilution
+
+/-- **Ten times the water, a tenth of the concentration.** For a strong acid this
+    is one step up on the pH scale. -/
+theorem tenfold {s t : V → ℝ} (hs : model.dom s)
+    (hSs : model.Sat s) (hSt : model.Sat t) (hn : t .n = s .n) (hV : t .V = 10 * s .V) :
+    t .c = s .c / 10 := by
+  have h1 : s .n = s .c * s .V := hSs .amount
+  have h2 : t .n = t .c * t .V := hSt .amount
+  have hv : 0 < s .V := hs
+  rw [hn, hV, h1] at h2
+  have : s .V * (10 * t .c - s .c) = 0 := by linear_combination -h2
+  rcases mul_eq_zero.1 this with h | h
+  · exact absurd h (ne_of_gt hv)
+  · linarith
+
+end Dilution
+
+-- Neutralisation: HCl + NaOH → NaCl + H₂O, one acid particle for one base
+-- particle. `excess` is the acid left over (negative: base left over).
+causal_model Neutralization where
+  variables ca Va cb Vb na nb excess
+  units ca : M, Va : L, cb : M, Vb : L, na : mol, nb : mol, excess : mol
+  domain 0 < cb
+  law acid : na = ca * Va
+  law base : nb = cb * Vb
+  law reaction : excess = na - nb
+  witness ca := 1, Va := 1, cb := 1, Vb := 1, na := 1, nb := 1, excess := 0
+  setup drip fixes ca Va cb Vb        -- drip base in: how much acid is left?
+  setup endpoint fixes ca Va cb excess  -- how much base makes it neutral?
+
+#causal_order Neutralization.drip
+#causal_order Neutralization.endpoint
+
+-- 50 mL of 0.1 mol/L HCl and 20 mL of 0.2 mol/L NaOH: 1 mmol acid left.
+#causal_eval Neutralization.drip with ca := 1/10, Va := 1/20, cb := 1/5, Vb := 1/50
+-- The same acid is neutral after 25 mL of the base.
+#causal_eval Neutralization.endpoint with ca := 1/10, Va := 1/20, cb := 1/5, excess := 0
+
+namespace Neutralization
+
+/-- **The base needed.** Neutral exactly when the base volume is c_a·V_a / c_b:
+    twice as strong an acid needs twice as much base. -/
+theorem neutral_iff {s : V → ℝ} (hD : model.dom s) (h : model.Sat s) :
+    s .excess = 0 ↔ s .Vb = s .ca * s .Va / s .cb := by
+  have h1 : s .na = s .ca * s .Va := h .acid
+  have h2 : s .nb = s .cb * s .Vb := h .base
+  have h3 : s .excess = s .na - s .nb := h .reaction
+  have hc : 0 < s .cb := hD
+  rw [eq_div_iff (ne_of_gt hc), h3, h1, h2]
+  constructor <;> intro e <;> linarith
+
+end Neutralization
+
 end CausalPhys.Examples
