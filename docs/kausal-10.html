@@ -231,6 +231,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     <a href="#energi">Energi</a>
     <a href="#elektrisitet">Elektrisitet</a>
     <a href="#organisk">Organisk kjemi</a>
+    <a href="#syrer">Syrer og baser</a>
   </nav>
 
   <!-- KRAFT -->
@@ -280,6 +281,18 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     <div class="exp" id="exp-mol"></div>
   </section>
 
+  <!-- SYRER OG BASER -->
+  <section class="chapter" id="syrer" aria-labelledby="syre-h">
+    <div class="chapter-head">
+      <div class="eyebrow">Kapittel 5</div>
+      <h2 id="syre-h">Syrer og baser</h2>
+      <p>En syre gjør en løsning sur, en base gjør den basisk. pH-skalaen går fra 0 til 14: under 7 er surt, 7 er nøytralt og over 7 er basisk. Hvert trinn på skalaen er ti ganger forskjell. Blander vi en syre og en base, nøytraliserer de hverandre: syre + base gir salt + vann.</p>
+    </div>
+    <details class="gloss" open data-gloss="syrer"></details>
+    <div class="exp" id="exp-dilute"></div>
+    <div class="exp" id="exp-neutral"></div>
+  </section>
+
   <section class="teacher" aria-labelledby="t-h">
     <div class="eyebrow">For læreren</div>
     <h2 id="t-h">Hva som er sjekket, og hva som er forenklet</h2>
@@ -289,6 +302,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       <li>Virkningsgradene i energikjeden er omtrentlige typetall, ikke målinger.</li>
       <li>Elektromagneten er en forenklet modell: styrken er satt proporsjonal med strøm og vindinger. Det stemmer omtrent for en spole med jernkjerne langt fra metning.</li>
       <li>Kokepunkter er tabellverdier ved normalt trykk, avrundet til hele grader. Molekylmassen er regnet med C = 12 u, H = 1 u og O = 16 u (samme tall som molar masse i g/mol, som elevene møter senere).</li>
+      <li>Syrer og baser: hvor mye syre og base det er, konsentrasjonen etter fortynning og hvor mye base som trengs for å nøytralisere, er regnet ut og bevist i Lean (modellene <code>Dilution</code> og <code>Neutralization</code> i <code>School.lean</code>). Der er det også bevist at ti ganger så mye vann gir en tidel av konsentrasjonen, og at løsningen er nøytral nøyaktig når basevolumet er c<sub>syre</sub>·V<sub>syre</sub>/c<sub>base</sub>. pH regnes ut i nettleseren (pH = −lg[H⁺]), fordi Lean bare regner eksakt med brøker.</li>
+      <li>Syre og base er sterke (saltsyre og natriumlut) og regnet som helt spaltet, ved 25 °C. Svake syrer som eddik har høyere pH ved samme konsentrasjon. Fargene er omtrentlige: BTB er gult under pH 6, grønt mellom 6 og 7,6 og blått over.</li>
       <li>Samme tankegang på et høyere nivå, med flere lover og sløyfer, finnes i <code>docs/kausal-lab.html</code>.</li>
     </ul>
   </section>
@@ -364,6 +379,18 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       ["Kokepunkt", "°C", "Temperaturen der et stoff går fra væske til gass. Er kokepunktet under 20 °C, er stoffet en gass i rommet."],
       ["Hydrogenbinding", "", "En ekstra sterk tiltrekning mellom molekyler med OH- eller COOH-grupper. Den må brytes for at stoffet skal koke, så kokepunktet blir høyere."],
       ["Løses i vann", "", "At stoffet blander seg helt med vann, slik sukker og etanol gjør. Olje og bensin løses ikke."]
+    ],
+    syrer: [
+      ["Syre", "", "Et stoff som gjør en løsning sur. Saltsyre (HCl) finnes i magesaften, sitronsyre i sitroner og eddiksyre i eddik."],
+      ["Base", "", "Et stoff som gjør en løsning basisk. Natriumhydroksid (NaOH, lut) finnes i avløpsåpner. Såpe er svakt basisk."],
+      ["pH", "0 til 14", "Et tall som sier hvor sur eller basisk en løsning er. Under 7 er surt, 7 er nøytralt (rent vann) og over 7 er basisk."],
+      ["Ti ganger", "", "Ett trinn på pH-skalaen er ti ganger forskjell. pH 2 er ti ganger surere enn pH 3, og hundre ganger surere enn pH 4."],
+      ["Konsentrasjon", "c, mol/L", "Hvor mye syre det er i hver liter løsning. Samme mengde syre i mer vann gir lavere konsentrasjon."],
+      ["Mengde syre", "n, mmol", "En måte å telle syrepartiklene på. 1 mmol er et bestemt, svært stort antall partikler."],
+      ["Fortynne", "", "Å tilsette vann. Mengden syre er den samme, men den fordeles i mer vann."],
+      ["Indikator", "BTB", "Et stoff som skifter farge med pH. BTB (bromtymolblått) er gult i sur, grønt i nøytral og blått i basisk løsning."],
+      ["Nøytralisering", "syre + base → salt + vann", "Syre og base fjerner hverandre. Saltsyre og natriumlut gir koksalt og vann: HCl + NaOH → NaCl + H₂O."],
+      ["Ekvivalenspunktet", "", "Når det er tilsatt akkurat like mye base som det var syre. Da er løsningen nøytral, pH 7."]
     ]
   };
   document.querySelectorAll(".gloss").forEach((box) => {
@@ -743,6 +770,136 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
         el("rect", { x: 140 + col * 17, y: 72 + row * 22, width: 12, height: 20, rx: 6, class: "s-effect", "stroke-width": 2 }, svg);
       }
       el("text", { x: 180, y: 205, "text-anchor": "middle", class: "t-label f-ink" }, svg, out.B.v + " binders");
+    }
+  });
+
+  /* ---------- 5. Syrer og baser ---------- */
+  const pHof = (net) => { // net acid concentration (mol/L, negative = base); strong acid/base, 25 °C
+    const H = (net + Math.sqrt(net * net + 4e-14)) / 2;
+    return -Math.log10(H);
+  };
+  const uni = (pH) => { // universal indicator, approximate
+    const stops = [[0, [200, 30, 40]], [3, [235, 90, 40]], [5, [245, 200, 50]], [7, [80, 170, 70]], [9, [40, 120, 180]], [11, [70, 60, 160]], [14, [110, 40, 130]]];
+    for (let i = 1; i < stops.length; i++) if (pH <= stops[i][0]) {
+      const [a, ca] = stops[i - 1], [b, cb] = stops[i], t = (pH - a) / (b - a);
+      return "rgb(" + ca.map((x, k) => Math.round(x + t * (cb[k] - x))).join(",") + ")";
+    }
+    return "rgb(110,40,130)";
+  };
+  const btb = (pH) => (pH < 6 ? "#E8C83A" : pH <= 7.6 ? "#5DAA4A" : "#2F6DB5");
+  function beaker(svg, x, y, w, h, fillFrac, color, label) {
+    const lh = Math.max(4, h * fillFrac);
+    el("rect", { x, y: y + h - lh, width: w, height: lh, style: "fill:" + color, opacity: 0.85 }, svg);
+    el("path", { d: "M" + x + "," + y + " V" + (y + h) + " H" + (x + w) + " V" + y, class: "s-ink", "stroke-width": 2.5, fill: "none" }, svg);
+    if (label) el("text", { x: x + w / 2, y: y + h + 16, "text-anchor": "middle", class: "t-small f-muted" }, svg, label);
+  }
+  function pHscale(svg, x, y, w, pH) {
+    for (let i = 0; i < 14; i++) el("rect", { x: x + i * w / 14, y, width: w / 14, height: 10, style: "fill:" + uni(i + 0.5) }, svg);
+    el("text", { x, y: y + 24, class: "t-small f-muted" }, svg, "0  surt");
+    el("text", { x: x + w / 2, y: y + 24, "text-anchor": "middle", class: "t-small f-muted" }, svg, "7");
+    el("text", { x: x + w, y: y + 24, "text-anchor": "end", class: "t-small f-muted" }, svg, "basisk  14");
+    const mx = x + w * Math.max(0, Math.min(14, pH)) / 14;
+    el("path", { d: "M" + (mx - 6) + "," + (y - 9) + " L" + (mx + 6) + "," + (y - 9) + " L" + mx + "," + (y - 1) + " z", class: "f-ink" }, svg);
+  }
+
+  experiment({
+    id: "exp-dilute",
+    title: "Fortynn saltsyre",
+    law: "n = c · V&emsp;og&emsp;pH = −lg c",
+    intro: "Mengden syre n, konsentrasjonen c (mol per liter) og volumet V. Vi starter med 10 mL saltsyre med c = 0,1 mol/L. Universalindikator viser pH med farge.",
+    sliders: { V: { label: "Volum, V", unit: "mL", min: 10, max: 1000, step: 10, value: 10 } },
+    setups: [
+      { label: "Tilsett vann", desc: "Samme syre, 1 mmol. Du heller i vann.", fixed: ["n"], change: "V", effect: ["c", "pH"],
+        predict: { q: "Du fortynner ti ganger, fra 10 mL til 100 mL. Hva skjer med pH?", options: ["Den øker med 1", "Den blir ti ganger så stor", "Den er lik"], answer: 0,
+          why: "Ti ganger så mye vann gir en tidel av konsentrasjonen. Hvert trinn på pH-skalaen er ti ganger forskjell, så pH går fra 1 til 2." } },
+      { label: "Hell mer fra flaska", desc: "Samme flaske, alltid 0,1 mol/L. Du heller i mer.", fixed: ["c"], change: "V", effect: ["n"],
+        predict: { q: "Du heller 100 mL i stedet for 10 mL fra samme flaske. Hva skjer med pH?", options: ["Den synker", "Den øker", "Den er lik"], answer: 2,
+          why: "Det er mer syre, men den er like sterkt blandet. pH avhenger av konsentrasjonen, ikke av hvor mye du har." } }
+    ],
+    compute(v, si) {
+      const L = v.V / 1000;
+      const c = si === 0 ? 0.001 / L : 0.1;
+      const n = c * L;
+      return {
+        n: { sym: "n", label: "Mengde syre", unit: "mmol", v: n * 1000, d: 2 },
+        V: { sym: "V", label: "Volum", unit: "mL", v: v.V, d: 0 },
+        c: { sym: "c", label: "Konsentrasjon", unit: "mol/L", v: c, d: 4 },
+        pH: { sym: "pH", label: "pH", unit: "", v: pHof(c), d: 1 }
+      };
+    },
+    draw(svg, v, out) {
+      svg.setAttribute("viewBox", "0 0 360 220");
+      beaker(svg, 120, 30, 120, 130, out.V.v / 1000, uni(out.pH.v), "1000 mL-beger");
+      el("text", { x: 14, y: 30, class: "t-label f-ink" }, svg, "pH = " + fmt(out.pH.v, 1));
+      el("text", { x: 14, y: 50, class: "t-small f-muted" }, svg, fmt(out.n.v, 2) + " mmol syre");
+      pHscale(svg, 30, 190, 300, out.pH.v);
+    }
+  });
+
+  experiment({
+    id: "exp-neutral",
+    title: "Nøytraliser syra",
+    law: "syre − base = overskudd&emsp;(HCl + NaOH → NaCl + H₂O)",
+    intro: "I begeret er 50 mL saltsyre. Fra byretten drypper natriumlut med c = 0,2 mol/L. Én basepartikkel fjerner én syrepartikkel. BTB viser om løsningen er sur (gul), nøytral (grønn) eller basisk (blå).",
+    sliders: { Vb: { label: "Base tilsatt, V", unit: "mL", min: 0, max: 50, step: 1, value: 20 }, ca: { label: "Konsentrasjon av syra", unit: "mol/L", min: 0.05, max: 0.3, step: 0.05, value: 0.1 } },
+    setups: [
+      { label: "Drypp i base", desc: "Syra er 0,1 mol/L. Du styrer hvor mye base du drypper i.", fixed: ["na"], change: "Vb", effect: ["ex", "pH"], sliders: ["Vb"], reset: { ca: 0.1 },
+        predict: { q: "Du har dryppet i 20 mL base. Er løsningen sur, nøytral eller basisk?", options: ["Sur", "Nøytral", "Basisk"], answer: 0,
+          why: "Syra har 5 mmol, og 20 mL base har bare 4 mmol. Det er 1 mmol syre igjen. Den blir nøytral først ved 25 mL." } },
+      { label: "Sterkere syre", desc: "Hvor mye base trengs for å gjøre den nøytral?", fixed: ["ex"], change: "ca", effect: ["na", "Vb"], sliders: ["ca"],
+        predict: { q: "Syra er dobbelt så konsentrert. Hvor mye base trengs for å nøytralisere den?", options: ["Dobbelt så mye", "Halvparten", "Like mye"], answer: 0,
+          why: "Dobbelt så konsentrert syre har dobbelt så mange syrepartikler i de 50 mL. Da trengs dobbelt så mye base." } }
+    ],
+    compute(v, si) {
+      const Va = 0.05, cb = 0.2, ca = v.ca;
+      const na = ca * Va;
+      const Vb = si === 0 ? v.Vb / 1000 : na / cb;
+      const nb = cb * Vb, ex = na - nb;
+      const pH = si === 0 ? pHof(ex / (Va + Vb)) : 7;
+      return {
+        ca: { sym: "c", label: "Konsentrasjon av syra", unit: "mol/L", v: ca, d: 2 },
+        na: { sym: "syre", label: "Syre i begeret", unit: "mmol", v: na * 1000, d: 1 },
+        Vb: { sym: "V", label: "Base tilsatt", unit: "mL", v: Vb * 1000, d: 1 },
+        nb: { sym: "base", label: "Base tilsatt", unit: "mmol", v: nb * 1000, d: 1 },
+        ex: { sym: "overskudd", label: "Syre igjen (minus: base igjen)", unit: "mmol", v: ex * 1000, d: 1 },
+        pH: { sym: "pH", label: "pH", unit: "", v: pH, d: 1 }
+      };
+    },
+    draw(svg, v, out) {
+      svg.setAttribute("viewBox", "0 0 360 240");
+      // burette
+      el("rect", { x: 172, y: 6, width: 16, height: 70, rx: 3, class: "f-surface s-ink", "stroke-width": 1.5 }, svg);
+      const left = 1 - Math.min(1, out.Vb.v / 75);
+      el("rect", { x: 174, y: 8 + 66 * (1 - left), width: 12, height: 66 * left, style: "fill:#B9D3EA" }, svg);
+      el("line", { x1: 180, y1: 76, x2: 180, y2: 88, class: "s-ink", "stroke-width": 2 }, svg);
+      el("text", { x: 196, y: 30, class: "t-small f-muted" }, svg, "natriumlut");
+      beaker(svg, 120, 92, 120, 80, Math.min(1, (50 + out.Vb.v) / 110), btb(out.pH.v), "50 mL saltsyre + BTB");
+      el("text", { x: 14, y: 30, class: "t-label f-ink" }, svg, "pH = " + fmt(out.pH.v, 1));
+      const ex = out.ex.v;
+      el("text", { x: 14, y: 50, class: "t-small f-muted" }, svg, Math.abs(ex) < 0.05 ? "nøytral" : ex > 0 ? fmt(ex, 1) + " mmol syre igjen" : fmt(-ex, 1) + " mmol base igjen");
+      pHscale(svg, 30, 210, 300, out.pH.v);
+    },
+    extra(box, v, out, si) {
+      // titration curve: pH against base added, for the chosen acid
+      const Va = 0.05, cb = 0.2, ca = out.ca.v, na = ca * Va;
+      const w = 340, h = 170, L = 34, B = 140, T = 10, R = w - 10, maxV = 80;
+      const X = (mL) => L + (R - L) * mL / maxV, Y = (p) => B - (B - T) * p / 14;
+      let d = "";
+      for (let i = 0; i <= 320; i++) {
+        const mL = maxV * i / 320, Vb = mL / 1000;
+        d += (i ? " L" : "M") + X(mL).toFixed(1) + "," + Y(pHof((na - cb * Vb) / (Va + Vb))).toFixed(1);
+      }
+      const eq = 1000 * na / cb;
+      let g = '<svg viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Titrerkurve">';
+      for (const p of [0, 7, 14]) g += '<line x1="' + L + '" y1="' + Y(p) + '" x2="' + R + '" y2="' + Y(p) + '" class="s-line" stroke-width="1"' + (p === 7 ? ' stroke-dasharray="4 4"' : "") + '/><text x="' + (L - 6) + '" y="' + (Y(p) + 4) + '" text-anchor="end" class="t-small f-muted">' + p + "</text>";
+      for (const m of [0, 20, 40, 60, 80]) g += '<text x="' + X(m) + '" y="' + (B + 16) + '" text-anchor="middle" class="t-small f-muted">' + m + "</text>";
+      g += '<line x1="' + X(eq) + '" y1="' + T + '" x2="' + X(eq) + '" y2="' + B + '" class="s-accent" stroke-width="1" stroke-dasharray="3 3"/>';
+      g += '<path d="' + d + '" fill="none" class="s-effect" stroke-width="2.5"/>';
+      const cur = si === 0 ? out.Vb.v : eq;
+      g += '<circle cx="' + X(cur) + '" cy="' + Y(si === 0 ? out.pH.v : 7) + '" r="5" class="f-do"/>';
+      g += '<text x="' + R + '" y="' + (B + 30) + '" text-anchor="end" class="t-small f-muted">mL base tilsatt</text></svg>';
+      box.innerHTML = '<p class="note">Titrerkurven: pH når basen dryppes i. Den stiplede streken ved ' + fmt(eq, 1) + ' mL er ekvivalenspunktet, der det er tilsatt like mye base som det var syre.</p>' + g +
+        '<p class="note">Legg merke til spranget: like før og like etter ekvivalenspunktet endrer én dråpe pH med flere trinn.</p>';
     }
   });
 
